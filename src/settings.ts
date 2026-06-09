@@ -38,13 +38,14 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
       .addDropdown(dropdown => {
         dropdown.addOption('default', L.setting.mode.default());
         dropdown.addOption('concise', L.setting.mode.concise());
+        dropdown.addOption('breadcrumb', L.setting.mode.breadcrumb());
         dropdown.addOption('disable', L.setting.mode.disable());
         dropdown.setValue(this.plugin.settings.mode);
         dropdown.onChange(value => {
           this.update({
             ...this.plugin.settings,
 
-            mode: value as 'default' | 'concise',
+            mode: value as 'default' | 'concise' | 'breadcrumb',
           });
           this.display();
         });
