@@ -70,49 +70,84 @@
     <div class={`sticky-headings-root sticky-headings-theme-${settings.theme}`} bind:this={main}>
       <div class="sticky-headings-container">
         {#key forceRenderingHeadings || headings}
-          {#if showFileName && filename}
-            <div
-              class="sticky-headings-item"
-              on:click={() => scrollTo(0)}
-              role="button"
-              tabindex="0"
-              on:keydown={e => {
-                if (e.key === 'Enter') scrollTo(0);
-              }}
-            >
-              {#if settings.showIcon}
-                <div class="sticky-headings-icon">
-                  {@html getIcon('heading')?.outerHTML}
-                </div>
+          {#if settings.mode === 'breadcrumb'}
+            <div class="sticky-headings-breadcrumb">
+              {#if showFileName && filename}
+                <span
+                  class="sticky-headings-crumb"
+                  on:click={() => scrollTo(0)}
+                  role="button"
+                  tabindex="0"
+                  on:keydown={e => {
+                    if (e.key === 'Enter') scrollTo(0);
+                  }}
+                >
+                  {filename}
+                </span>
+                <span class="sticky-headings-separator">&rsaquo;</span>
               {/if}
-              {filename}
+              {#each forceRenderingHeadings || headings as heading, i}
+                <span
+                  class="sticky-headings-crumb"
+                  on:click={() => handleScrollClick(heading)}
+                  role="button"
+                  tabindex="0"
+                  on:keydown={e => {
+                    if (e.key === 'Enter') handleScrollClick(heading);
+                  }}
+                >
+                  {@html heading.title}
+                </span>
+                {#if i < (forceRenderingHeadings || headings).length - 1}
+                  <span class="sticky-headings-separator">&rsaquo;</span>
+                {/if}
+              {/each}
             </div>
-          {/if}
-          {#each forceRenderingHeadings || headings as heading}
-            <div
-              class="sticky-headings-item"
-              data-indent-level={heading.indentLevel + (showFileName ? 1 : 0)}
-              on:click={() => handleScrollClick(heading)}
-              role="button"
-              tabindex="0"
-              on:keydown={e => {
-                if (e.key === 'Enter') handleScrollClick(heading);
-              }}
-            >
-              {#if settings.showIcon}
-                {#if editMode}
-                  {#each { length: heading.level } as _, i}
-                    #
-                  {/each}
-                {:else}
+          {:else}
+            {#if showFileName && filename}
+              <div
+                class="sticky-headings-item"
+                on:click={() => scrollTo(0)}
+                role="button"
+                tabindex="0"
+                on:keydown={e => {
+                  if (e.key === 'Enter') scrollTo(0);
+                }}
+              >
+                {#if settings.showIcon}
                   <div class="sticky-headings-icon">
-                    {@html getIcon(`heading-${heading.level}`)?.outerHTML}
+                    {@html getIcon('heading')?.outerHTML}
                   </div>
                 {/if}
-              {/if}
-              {@html heading.title}
-            </div>
-          {/each}
+                {filename}
+              </div>
+            {/if}
+            {#each forceRenderingHeadings || headings as heading}
+              <div
+                class="sticky-headings-item"
+                data-indent-level={heading.indentLevel + (showFileName ? 1 : 0)}
+                on:click={() => handleScrollClick(heading)}
+                role="button"
+                tabindex="0"
+                on:keydown={e => {
+                  if (e.key === 'Enter') handleScrollClick(heading);
+                }}
+              >
+                {#if settings.showIcon}
+                  {#if editMode}
+                    {#each { length: heading.level } as _, i}
+                      #
+                    {/each}
+                  {:else}
+                    <div class="sticky-headings-icon">
+                      {@html getIcon(`heading-${heading.level}`)?.outerHTML}
+                    </div>
+                  {/if}
+                {/if}
+                {@html heading.title}
+              </div>
+            {/each}
+          {/if}
         {/key}
       </div>
     </div>
@@ -120,22 +155,64 @@
   <div class={`sticky-headings-root sticky-headings-shadow sticky-headings-theme-${settings.theme}`} bind:this={shadow}>
     <div class="sticky-headings-container">
       {#key expectedHeadings}
-        {#if showFileName && filename}
-          <div class="sticky-headings-item">
-            {filename}
+        {#if settings.mode === 'breadcrumb'}
+          <div class="sticky-headings-breadcrumb">
+            {#if showFileName && filename}
+              <span class="sticky-headings-crumb">{filename}</span>
+              <span class="sticky-headings-separator">&rsaquo;</span>
+            {/if}
+            {#each expectedHeadings as heading, i}
+              <span class="sticky-headings-crumb">{@html heading.title}</span>
+              {#if i < expectedHeadings.length - 1}
+                <span class="sticky-headings-separator">&rsaquo;</span>
+              {/if}
+            {/each}
           </div>
+        {:else}
+          {#if showFileName && filename}
+            <div class="sticky-headings-item">
+              {filename}
+            </div>
+          {/if}
+          {#each expectedHeadings as heading}
+            <div class="sticky-headings-item sticky-headings-shadow-item" data-indent-level={0}>
+              {@html heading.title}
+            </div>
+          {/each}
         {/if}
-        {#each expectedHeadings as heading}
-          <div class="sticky-headings-item sticky-headings-shadow-item" data-indent-level={0}>
-            {@html heading.title}
-          </div>
-        {/each}
       {/key}
     </div>
   </div>
 {/if}
 
 <style>
+  .sticky-headings-breadcrumb {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    line-height: 18px;
+  }
+
+  .sticky-headings-crumb {
+    cursor: var(--cursor-link);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+    min-width: 0;
+    color: var(--link-color);
+  }
+
+  .sticky-headings-crumb :global(p) {
+    margin: 0 !important;
+  }
+
+  .sticky-headings-separator {
+    margin: 0 6px;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
   .sticky-headings-shadow {
     opacity: 0 !important;
     pointer-events: none !important;

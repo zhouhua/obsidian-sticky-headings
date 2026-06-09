@@ -3,7 +3,7 @@ import type StickyHeaderComponent from './stickyHeader';
 
 export interface ISetting {
   max: number;
-  mode: 'default' | 'concise' | 'disable';
+  mode: 'default' | 'concise' | 'breadcrumb' | 'disable';
   theme: string;
   scrollBehaviour: ScrollBehavior;
   showIcon: boolean;
