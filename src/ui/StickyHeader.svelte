@@ -4,7 +4,7 @@
   import { getIcon, MarkdownView } from 'obsidian';
   import type { Heading, ISetting } from '../types';
   import { onDestroy, onMount } from 'svelte';
-  import { getScroller } from 'src/utils/obsidian';
+  import { focusHeading, getScroller } from 'src/utils/obsidian';
   import { delay } from '../utils/delay';
   import { animateScroll } from 'src/utils/scroll';
   export let headings: Heading[];
@@ -61,7 +61,8 @@
   const handleScrollClick = async (heading: Heading) => {
     const expectedHeight = await calculateExpectedHeight(heading.index);
     const top = heading.offset - expectedHeight;
-    scrollTo(top);
+    await scrollTo(top);
+    focusHeading(view, heading);
   };
 </script>
 
