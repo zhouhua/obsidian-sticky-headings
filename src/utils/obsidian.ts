@@ -1,6 +1,6 @@
 import type { App, TAbstractFile } from 'obsidian';
 import { TFile, MarkdownView, MarkdownRenderer } from 'obsidian';
-import type { ISetting } from 'src/types';
+import type { Heading, ISetting } from 'src/types';
 
 export function isMarkdownFile(file: TFile | TAbstractFile) {
   if (!(file instanceof TFile)) {
@@ -38,6 +38,16 @@ export const getScroller = (view: MarkdownView) =>
 
 export const getContainerEl = (el: HTMLElement | Element) =>
   el.closest('.markdown-reading-view, .markdown-source-view')?.querySelector('.sticky-headings-root');
+
+export function focusHeading(view: MarkdownView, heading: Heading) {
+  if (!isEditMode(view)) return;
+
+  view.editor.setCursor({
+    line: heading.position.start.line,
+    ch: heading.position.start.col,
+  });
+  view.editor.focus();
+}
 
 export function needShowFileName(file: TFile, app: App): boolean {
   const headings = getHeadings(file, app);

@@ -5,6 +5,7 @@ import type { FileResolveEntry, Heading, ISetting } from './types';
 import StickyHeadingsSetting, { defaultSettings } from './settings';
 import {
   getContainerEl,
+  focusHeading,
   getHeadings,
   getScroller,
   isEditMode,
@@ -104,7 +105,8 @@ export default class StickyHeadingsPlugin extends Plugin {
       const item = this.fileResolveMap.get(id || '');
       if (item) {
         const { headings, currentIndex } = item;
-        const modal = new HeadingSuggester(view.app, headings, currentIndex, async ({ offset, index }) => {
+        const modal = new HeadingSuggester(view.app, headings, currentIndex, async heading => {
+          const { offset, index } = heading;
           const height = await this.predictHeadingsHeight(index);
           const scroller = getScroller(view);
           if (this.settings.scrollBehaviour === 'instant') {
@@ -112,6 +114,7 @@ export default class StickyHeadingsPlugin extends Plugin {
           } else {
             animateScroll(scroller, offset - height - 4, 1000);
           }
+          focusHeading(view, heading);
         });
         modal.open();
       }
