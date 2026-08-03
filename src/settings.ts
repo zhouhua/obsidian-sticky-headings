@@ -23,7 +23,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
     this.plugin = plugin;
   }
 
-  update(data: ISetting) {
+  applySettings(data: ISetting) {
     this.plugin.settings = data;
     this.plugin.saveSettings();
     this.plugin.onSettingChanged();
@@ -41,7 +41,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
         dropdown.addOption('disable', L.setting.mode.disable());
         dropdown.setValue(this.plugin.settings.mode);
         dropdown.onChange(value => {
-          this.update({
+          this.applySettings({
             ...this.plugin.settings,
 
             mode: value as 'default' | 'concise',
@@ -56,7 +56,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
       .addText(text => {
         text.setValue(this.plugin.settings.max.toString());
         text.onChange(value => {
-          this.update({
+          this.applySettings({
             ...this.plugin.settings,
             max: parseInt(value, 10) || 0,
           });
@@ -70,7 +70,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
         dropdown.addOption('instant', L.setting.scrollBehaviour.instant());
         dropdown.setValue(this.plugin.settings.scrollBehaviour);
         dropdown.onChange(value => {
-          this.update({
+          this.applySettings({
             ...this.plugin.settings,
             scrollBehaviour: value as ScrollBehavior,
           });
@@ -83,7 +83,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
       dropdown.addOption('float', 'float');
       dropdown.setValue(this.plugin.settings.theme);
       dropdown.onChange(value => {
-        this.update({
+        this.applySettings({
           ...this.plugin.settings,
 
           theme: value,
@@ -97,7 +97,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
       .addToggle(toggle => {
         toggle.setValue(this.plugin.settings.showIcon);
         toggle.onChange(value => {
-          this.update({
+          this.applySettings({
             ...this.plugin.settings,
             showIcon: value,
           });
@@ -110,7 +110,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
       .addToggle(toggle => {
         toggle.setValue(this.plugin.settings.autoShowFileName);
         toggle.onChange(value => {
-          this.update({
+          this.applySettings({
             ...this.plugin.settings,
             autoShowFileName: value,
           });
@@ -119,7 +119,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
     new Setting(containerEl).setName(L.setting.showInStatusBar()).addToggle(toggle => {
       toggle.setValue(this.plugin.settings.showInStatusBar);
       toggle.onChange(value => {
-        this.update({
+        this.applySettings({
           ...this.plugin.settings,
           showInStatusBar: value,
         });
@@ -134,7 +134,7 @@ export default class StickyHeadingsSetting extends PluginSettingTab {
         text.onChange(value => {
           const isValid = /^-?\d+(%|px)$/.test(value);
           if (isValid) {
-            this.update({
+            this.applySettings({
               ...this.plugin.settings,
               boundaryOffset: value,
             });
